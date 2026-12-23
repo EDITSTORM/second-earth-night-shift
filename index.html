@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SECOND EARTH: NIGHT SHIFT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b12;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+.screen{
+ min-height:100vh;display:none;
+ align-items:center;justify-content:center;
+ flex-direction:column;padding:25px;
+ background:radial-gradient(circle,#263447,#080b12 70%);
+}
+.active{display:flex}
+h1{font-size:clamp(30px,6vw,65px);letter-spacing:3px}
+h2{color:#8edbff}
+button,select{
+ padding:14px 24px;margin:8px;
+ border:1px solid #6acbff;border-radius:8px;
+ background:#14283a;color:white;font-size:17px;
+ cursor:pointer;
+}
+button:hover{background:#236080}
+.card{
+ background:#111c2a;border:1px solid #38536b;
+ padding:25px;border-radius:14px;
+ width:min(440px,95vw);
+}
+#game{background:#101820}
+#store{
+ width:min(800px,95vw);height:380px;
+ background:linear-gradient(#172b3b 55%,#26323a 55%);
+ border:4px solid #526b7a;
+ position:relative;margin:20px auto;
+ overflow:hidden;
+}
+.shelf{
+ position:absolute;bottom:65px;left:8%;
+ width:35%;height:100px;
+ background:#70543c;border:8px solid #493526;
+ display:flex;align-items:center;justify-content:space-around;
+}
+.product{font-size:35px}
+.counter{
+ position:absolute;right:8%;bottom:65px;
+ width:32%;height:90px;background:#594333;
+ border:8px solid #38291f;
+}
+#message{min-height:30px;color:#8edbff}
+</style>
+</head>
+<body>
+
+<section id="menu" class="screen active">
+<h1>SECOND EARTH</h1>
+<h2>NIGHT SHIFT</h2>
+<p>Eine Nacht. Ein Supermarkt. Eine zweite Erde.</p>
+<button onclick="show('difficulty')">NEUES SPIEL</button>
+</section>
+
+<section id="difficulty" class="screen">
+<div class="card">
+<h1>Schwierigkeit</h1>
+<button onclick="setDifficulty('Easy')">EASY</button>
+<button onclick="setDifficulty('Hard')">HARD</button>
+<button onclick="setDifficulty('Extreme Hard')">EXTREME HARD</button>
+</div>
+</section>
+
+<section id="character" class="screen">
+<div class="card">
+<h1>Charakter wählen</h1>
+<button onclick="chooseCharacter('Jane')">JANE</button>
+<button onclick="chooseCharacter('Michelle')">MICHELLE</button>
+<p>Hautfarbe</p>
+<select id="skin">
+<option>Hell</option><option>Mittel</option><option>Dunkel</option>
+</select>
+<p>Haarfarbe</p>
+<select id="hair">
+<option>Braun</option><option>Schwarz</option>
+<option>Blond</option><option>Rot</option>
+</select>
+<p>Augenfarbe</p>
+<select id="eyes">
+<option>Braun</option><option>Blau</option><option>Grün</option>
+</select>
+<button onclick="show('apartment')">WEITER</button>
+</div>
+</section>
+
+<section id="apartment" class="screen">
+<div class="card">
+<h1>Dein Zuhause</h1>
+<p>Wähle deine Wohnung.</p>
+<button onclick="apartment='Kleine Wohnung';show('dog')">Kleine Wohnung</button>
+<button onclick="apartment='Große Wohnung';show('dog')">Große Wohnung</button>
+</div>
+</section>
+
+<section id="dog" class="screen">
+<div class="card">
+<h1>Dein Hund</h1>
+<p>Sein Name ist Tetris.</p>
+<button onclick="chooseDog('Golden Retriever')">🐕 Golden Retriever</button>
+<button onclick="chooseDog('Rottweiler')">🐕 Rottweiler</button>
+<button onclick="chooseDog('Mops')">🐶 Mops</button>
+<p id="dogInfo"></p>
+<button onclick="startStory()">WEITER</button>
+</div>
+</section>
+
+<section id="story" class="screen">
+<div class="card">
+<h1>Eine schlechte Nachricht...</h1>
+<p>Tetris ist schwer krank. Seine Behandlung kostet 1.000.000 $.</p>
+<p>Dein Vater gibt dir einen Schlüssel zu einem kleinen Supermarkt.</p>
+<p>Du musst Geld verdienen, um Tetris zu helfen.</p>
+<button onclick="show('game')">NACHTSCHICHT BEGINNEN</button>
+</div>
+</section>
+
+<section id="game" class="screen">
+<h1>SUPERMARKT – NACHTSCHICHT</h1>
+<p id="stats">Geld: 0 $ | Woche: 1</p>
+<div id="store">
+<div class="shelf">
+<span class="product">🥫</span>
+<span class="product">🥛</span>
+<span class="product">🍞</span>
+</div>
+<div class="counter"></div>
+</div>
+<div class="card">
+<h2>Was möchtest du tun?</h2>
+<button onclick="sell()">Produkt verkaufen</button>
+<button onclick="order()">Produkte bestellen</button>
+<button onclick="nextWeek()">Nächste Woche</button>
+<p id="message">Willkommen zu deiner ersten Nachtschicht.</p>
+</div>
+</section>
+
+<script>
+let difficulty="Easy";
+let character="";
+let apartment="";
+let dog="";
+let money=0;
+let week=1;
+let stock=5;
+let price=10;
+
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+function setDifficulty(d){
+ difficulty=d;
+ show('character');
+}
+function chooseCharacter(c){
+ character=c;
+ document.getElementById('message').textContent=""; 
+}
+function chooseDog(d){
+ dog=d;
+ document.getElementById('dogInfo').textContent=
+ "Tetris ist ein "+d+". Pass gut auf ihn auf!";
+}
+function startStory(){
+ if(!character){character="Jane";}
+ if(!dog){dog="Golden Retriever";}
+ show('story');
+}
+function update(){
+ document.getElementById('stats').textContent=
+ "Geld: "+money+" $ | Woche: "+week+" | Lagerbestand: "+stock;
+}
+function sell(){
+ if(stock<=0){
+  message("Keine Produkte mehr! Bestelle neue Ware.");
+  return;
+ }
+ stock--;
+ money+=price;
+ message("Ein Kunde hat ein Produkt für "+price+" $ gekauft.");
+ update();
+}
+function order(){
+ if(money<20){
+  message("Du brauchst mindestens 20 $ für eine Bestellung.");
+  return;
+ }
+ money-=20;
+ stock+=10;
+ message("Der Lieferwagen hat neue Produkte gebracht!");
+ update();
+}
+function nextWeek(){
+ week++;
+ if(week>=2){
+  message("Woche 2: Du kannst jetzt Mitarbeiter einstellen!");
+  if(!document.getElementById('hire')){
+   let b=document.createElement('button');
+   b.id='hire';
+   b.textContent="Kassierer einstellen (100 $)";
+   b.onclick=hire;
+   document.querySelector('#game .card').appendChild(b);
+  }
+ }else{
+  message("Eine neue Woche beginnt.");
+ }
+ update();
+}
+function hire(){
+ if(money<100){
+  message("Du brauchst 100 $ für einen Mitarbeiter.");
+  return;
+ }
+ money-=100;
+ message("Du hast einen Kassierer eingestellt!");
+ update();
+}
+function message(t){
+ document.getElementById('message').textContent=t;
+}
+update();
+</script>
+</body>
+</html>
