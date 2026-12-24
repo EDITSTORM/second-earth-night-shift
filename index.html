@@ -3,222 +3,421 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SECOND EARTH: NIGHT SHIFT</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b10;color:#eee;font-family:Arial}
-.screen{display:none;min-height:100vh;padding:25px;text-align:center;align-items:center;justify-content:center;flex-direction:column}
+body{
+ margin:0;background:#080d13;color:#eef5fa;
+ font-family:Arial,sans-serif;overflow-x:hidden
+}
+button,select{
+ padding:13px 19px;margin:6px;border:1px solid #65bde8;
+ border-radius:7px;background:#142b3c;color:white;
+ font-size:15px;cursor:pointer
+}
+button:hover{background:#28516b;transform:translateY(-1px)}
+.screen{
+ display:none;min-height:100vh;padding:25px;
+ align-items:center;justify-content:center;flex-direction:column;
+ text-align:center
+}
 .active{display:flex}
-.card{background:#121c27;border:1px solid #456077;padding:22px;border-radius:12px;width:min(650px,95vw)}
-button,input{padding:12px;margin:6px;border-radius:6px;border:1px solid #6abce9;background:#152b3c;color:white;font-size:16px}
-button{cursor:pointer}
-button:hover{background:#28516b}
-h1{letter-spacing:3px}
+.card{
+ width:min(750px,96vw);padding:25px;
+ background:linear-gradient(145deg,#172633,#0d151e);
+ border:1px solid #426078;border-radius:15px;
+ box-shadow:0 15px 50px #0009
+}
+h1{letter-spacing:4px;text-shadow:0 0 20px #58b7e9}
 h2{color:#8edbff}
-#game{background:radial-gradient(#253441,#080b10)}
-#store{width:min(850px,95vw);height:300px;background:linear-gradient(#263b48 60%,#333 60%);position:relative;border:5px solid #526574}
-.shelf{position:absolute;bottom:30px;left:8%;width:35%;height:100px;background:#75543b;border:8px solid #493526;display:flex;align-items:center;justify-content:space-around;font-size:30px}
-.counter{position:absolute;bottom:30px;right:8%;width:32%;height:85px;background:#55402e}
-#customer{font-size:65px;margin:10px}
-#scare{display:none;position:fixed;inset:0;background:#080000;z-index:10;align-items:center;justify-content:center;flex-direction:column}
-#scare h1{font-size:60px;color:#ff3333}
-#scare p{font-size:24px}
-#top{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
-#wanted{color:#ff8585}
-#message{min-height:25px;color:#8edbff}
+.small{color:#9eafbc;font-size:13px}
+.choice{display:inline-flex;flex-direction:column;align-items:center;min-width:135px}
+.preview{font-size:65px;padding:12px}
+#game{justify-content:flex-start;background:#080d13}
+#hud{
+ width:min(1100px,98vw);display:flex;justify-content:space-around;
+ flex-wrap:wrap;gap:10px;padding:15px;
+ background:#14212d;border:1px solid #40596c;border-radius:10px
+}
+.stat{font-weight:bold;color:#9cddff}
+#store{
+ width:min(1100px,98vw);height:380px;margin:18px auto;
+ position:relative;overflow:hidden;border:5px solid #405564;
+ background:linear-gradient(#1b2b36 0 68%,#343638 68% 100%);
+ box-shadow:0 0 30px #000
+}
+#store:before{
+ content:"SECOND EARTH MARKET";
+ position:absolute;top:15px;left:0;right:0;
+ color:#a5dafa;font-size:20px;letter-spacing:5px
+}
+.light{
+ position:absolute;top:0;left:10%;width:80%;height:4px;
+ background:#c7e9ff;box-shadow:0 0 30px #9ddfff
+}
+.shelf{
+ position:absolute;bottom:40px;left:7%;width:38%;height:120px;
+ background:#624630;border:9px solid #39291f;
+ display:flex;align-items:center;justify-content:space-around;
+ font-size:35px;box-shadow:0 8px 0 #211912
+}
+.counter{
+ position:absolute;bottom:40px;right:7%;width:34%;height:95px;
+ background:#57412f;border:8px solid #30251d
+}
+.door{
+ position:absolute;right:5%;top:70px;width:90px;height:160px;
+ border:5px solid #8093a0;background:#18242b
+}
+#customer{font-size:70px;margin:5px}
+#message{min-height:35px;color:#a6e2ff}
+#scare{
+ display:none;position:fixed;inset:0;z-index:20;
+ background:radial-gradient(#5b1111,#090000 70%);
+ align-items:center;justify-content:center;flex-direction:column;
+ text-align:center;padding:20px
+}
+#scare h1{font-size:clamp(35px,8vw,85px);color:#ff3434}
+#scare p{font-size:22px}
+#scareFace{font-size:120px;animation:shake .12s infinite}
+@keyframes shake{
+ 0%{transform:translate(0)}
+ 25%{transform:translate(5px,-3px)}
+ 50%{transform:translate(-5px,3px)}
+ 75%{transform:translate(3px,5px)}
+}
+#progress{width:90%;height:12px;background:#263643;border-radius:20px;overflow:hidden}
+#progressFill{height:100%;width:0;background:#69c9f3}
 </style>
 </head>
 <body>
 
 <section id="menu" class="screen active">
-<h1>SECOND EARTH</h1>
-<h2>NIGHT SHIFT</h2>
-<p>Die Nachtschicht beginnt. Bist du bereit?</p>
-<button onclick="show('difficulty')">NEUES SPIEL</button>
+ <div class="card">
+  <p class="small">AN ORIGINAL HORROR GAME</p>
+  <h1>SECOND EARTH</h1>
+  <h2>NIGHT SHIFT</h2>
+  <p>Eine neue Nacht. Ein fremder Supermarkt. Und etwas stimmt nicht.</p>
+  <div style="font-size:75px">🏪 🌙</div>
+  <button onclick="show('difficulty')">NEUES SPIEL</button>
+  <p class="small">Version 2.0</p>
+ </div>
 </section>
 
 <section id="difficulty" class="screen">
-<div class="card">
-<h1>Schwierigkeit</h1>
-<button onclick="difficulty='Easy';show('character')">EASY</button>
-<button onclick="difficulty='Hard';show('character')">HARD</button>
-<button onclick="difficulty='Extreme Hard';show('character')">EXTREME HARD</button>
-</div>
+ <div class="card">
+  <h1>WÄHLE DEINE SCHWIERIGKEIT</h1>
+  <button onclick="chooseDifficulty('Easy')">EASY</button>
+  <button onclick="chooseDifficulty('Hard')">HARD</button>
+  <button onclick="chooseDifficulty('Extreme Hard')">EXTREME HARD</button>
+ </div>
 </section>
 
 <section id="character" class="screen">
-<div class="card">
-<h1>Charakter</h1>
-<button onclick="character='Jane'">Jane</button>
-<button onclick="character='Michelle'">Michelle</button>
-<p>Hautfarbe</p>
-<select id="skin"><option>Hell</option><option>Mittel</option><option>Dunkel</option></select>
-<p>Haarfarbe</p>
-<select id="hair"><option>Braun</option><option>Schwarz</option><option>Blond</option></select>
-<p>Augenfarbe</p>
-<select id="eyes"><option>Braun</option><option>Blau</option><option>Grün</option></select>
-<button onclick="if(character)show('apartment');else alert('Wähle Jane oder Michelle!')">Weiter</button>
-</div>
-</section>
-
-<section id="apartment" class="screen">
-<div class="card">
-<h1>Wohnung auswählen</h1>
-<button onclick="apartment='Klein';show('dog')">Kleine Wohnung</button>
-<button onclick="apartment='Groß';show('dog')">Große Wohnung</button>
-</div>
+ <div class="card">
+  <h1>DEIN CHARAKTER</h1>
+  <div class="choice">
+   <div class="preview">👩🏻</div>
+   <button onclick="chooseCharacter('Jane')">JANE</button>
+  </div>
+  <div class="choice">
+   <div class="preview">👩🏽</div>
+   <button onclick="chooseCharacter('Michelle')">MICHELLE</button>
+  </div>
+  <p id="characterName">Wähle deinen Charakter.</p>
+  <hr>
+  <p>Hautfarbe</p>
+  <select id="skin">
+   <option value="Hell">Hell</option>
+   <option value="Mittel">Mittel</option>
+   <option value="Dunkel">Dunkel</option>
+  </select>
+  <p>Haarfarbe</p>
+  <select id="hair">
+   <option>Braun</option><option>Schwarz</option><option>Blond</option>
+  </select>
+  <p>Augenfarbe</p>
+  <select id="eyes">
+   <option>Braun</option><option>Blau</option><option>Grün</option>
+  </select>
+  <br>
+  <button onclick="continueCharacter()">WEITER</button>
+ </div>
 </section>
 
 <section id="dog" class="screen">
-<div class="card">
-<h1>Dein Hund Tetris</h1>
-<button onclick="dog='Golden Retriever';show('story')">Golden Retriever</button>
-<button onclick="dog='Rottweiler';show('story')">Rottweiler</button>
-<button onclick="dog='Mops';show('story')">Mops</button>
-</div>
+ <div class="card">
+  <h1>LERNE TETRIS KENNEN</h1>
+  <p>Welcher Hund soll Tetris sein?</p>
+  <div class="choice">
+   <div class="preview">🐕</div>
+   <button onclick="chooseDog('Golden Retriever')">GOLDEN RETRIEVER</button>
+  </div>
+  <div class="choice">
+   <div class="preview">🐕‍🦺</div>
+   <button onclick="chooseDog('Rottweiler')">ROTTWEILER</button>
+  </div>
+  <div class="choice">
+   <div class="preview">🐶</div>
+   <button onclick="chooseDog('Mops')">MOPS</button>
+  </div>
+  <p id="dogName">Tetris wartet auf dich.</p>
+  <button onclick="continueDog()">WEITER</button>
+ </div>
 </section>
 
 <section id="story" class="screen">
-<div class="card">
-<h1>Deine Mission</h1>
-<p>Tetris ist schwer krank. Die Behandlung kostet 1.000.000 $.</p>
-<p>Dein Vater übergibt dir den Schlüssel zu einem kleinen Supermarkt.</p>
-<p>Du musst Geld verdienen und Tetris helfen.</p>
-<button onclick="startGame()">SUPERMARKT BETRETEN</button>
-</div>
+ <div class="card">
+  <p class="small">KAPITEL 1 – DER ANFANG</p>
+  <h1>DEINE MISSION</h1>
+  <div style="font-size:65px">🐶 ❤️</div>
+  <p>Du bist gerade 18 geworden. Doch statt dein neues Leben zu genießen, bekommst du eine schlimme Nachricht.</p>
+  <p>Tetris braucht dringend eine teure Behandlung.</p>
+  <h2>1.000.000 $</h2>
+  <p>So viel Geld wird benötigt.</p>
+  <p>Deine Familie hat einen kleinen Supermarkt für dich gefunden. Du musst dort arbeiten und das Geld verdienen.</p>
+  <p class="small">Aber die Nachtschichten sind nicht so normal, wie sie zunächst aussehen ...</p>
+  <button onclick="startGame()">NACHTSCHICHT BEGINNEN</button>
+ </div>
 </section>
 
 <section id="game" class="screen">
-<h1>SECOND EARTH – NIGHT SHIFT</h1>
-<div id="top">
-<span id="money">Geld: 0 $</span>
-<span id="week">Woche: 1</span>
-<span id="stock">Lager: 5</span>
-</div>
+ <h2>SECOND EARTH – NIGHT SHIFT</h2>
+ <div id="hud">
+  <span class="stat" id="money">Geld: 0 $</span>
+  <span class="stat" id="week">Schicht: 1</span>
+  <span class="stat" id="stock">Lager: 10</span>
+  <span class="stat" id="served">Verkäufe: 0</span>
+ </div>
 
-<div id="store">
-<div class="shelf">🥫 🥛 🍞</div>
-<div class="counter"></div>
-</div>
+ <div id="store">
+  <div class="light"></div>
+  <div class="door"></div>
+  <div class="shelf">🥫 🥛 🍞 🧃</div>
+  <div class="counter"></div>
+ </div>
 
-<div class="card">
-<h2 id="customerTitle">Ein Kunde kommt...</h2>
-<div id="customer">👤</div>
-<p id="customerName">Noch kein Kunde</p>
-<p id="customerID">Ausweis: ---</p>
-<p id="wanted">Fahndungsliste: ---</p>
-<button onclick="inspect()">Ausweis prüfen</button>
-<button onclick="serve()">Kunde bedienen</button>
-<button onclick="reject()">Kunde ablehnen</button>
-<hr>
-<button onclick="order()">Ware bestellen (20 $)</button>
-<button onclick="setPrice()">Preis ändern</button>
-<button onclick="nextCustomer()">Nächster Kunde</button>
-<p id="message">Arbeite sorgfältig. Nicht jeder Kunde ist freundlich.</p>
-</div>
+ <div class="card">
+  <h2 id="customerTitle">Ein Kunde kommt herein ...</h2>
+  <div id="customer">👤</div>
+  <p id="customerName">Noch kein Kunde</p>
+  <p id="customerID">Ausweis: ---</p>
+  <p id="wanted">Fahndungsliste: ---</p>
+  <button onclick="inspect()">AUSWEIS PRÜFEN</button>
+  <button onclick="serve()">KUNDE BEDIENEN</button>
+  <button onclick="reject()">KUNDE ABLEHNEN</button>
+  <hr>
+  <button onclick="order()">WARE BESTELLEN (20 $)</button>
+  <button onclick="nextShift()">SCHICHT BEENDEN</button>
+  <p id="message">Prüfe jeden Kunden sorgfältig.</p>
+ </div>
 </section>
 
-<div id="scare">
-<h1>DU WURDEST ERKANNT!</h1>
-<p>Ein gefährlicher Besucher hat dich erwischt.</p>
-<button onclick="endScare()">Weiter</button>
-</div>
+<section id="scare">
+ <div id="scareFace">👁️</div>
+ <h1>DU WURDEST ERKANNT!</h1>
+ <p>Etwas stimmt hier ganz und gar nicht ...</p>
+ <button onclick="endScare()">WEITER</button>
+</section>
 
 <script>
-let difficulty="Easy",character="",apartment="",dog="";
-let money=0,week=1,stock=5,price=10;
-let customer=null,wantedNames=[],served=0,employees=0;
-const names=["Alex Miller","Sam Wilson","Jordan Blake","Taylor Smith","Morgan Reed","Chris Parker","Jamie Fox","Robin Stone","Casey Brown","Riley Green","Avery King","Drew Hall"];
+let difficulty="Easy";
+let character="";
+let dog="";
+let money=0;
+let shift=1;
+let stock=10;
+let price=15;
+let served=0;
+let customer=null;
+let wantedNames=[];
+let inspected=false;
+let gameOver=false;
+
+const names=[
+ "Alex Miller","Sam Wilson","Jordan Blake","Taylor Smith",
+ "Morgan Reed","Chris Parker","Jamie Fox","Robin Stone",
+ "Casey Brown","Riley Green","Avery King","Drew Hall"
+];
 
 function show(id){
- document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
- document.getElementById(id).classList.add('active');
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
 }
+
+function chooseDifficulty(value){
+ difficulty=value;
+ show("character");
+}
+
+function chooseCharacter(value){
+ character=value;
+ document.getElementById("characterName").textContent=
+ "Du hast "+value+" ausgewählt.";
+}
+
+function continueCharacter(){
+ if(!character){alert("Bitte wähle Jane oder Michelle.");return;}
+ show("dog");
+}
+
+function chooseDog(value){
+ dog=value;
+ document.getElementById("dogName").textContent=
+ "Tetris ist ein "+value+".";
+}
+
+function continueDog(){
+ if(!dog){alert("Bitte wähle Tetris' Hunderasse.");return;}
+ show("story");
+}
+
 function startGame(){
- show('game');
- newDay();
+ money=0;
+ shift=1;
+ stock=10;
+ served=0;
+ gameOver=false;
+ show("game");
+ update();
+ newShift();
  nextCustomer();
 }
-function newDay(){
+
+function update(){
+ document.getElementById("money").textContent="Geld: "+money.toLocaleString("de-DE")+" $";
+ document.getElementById("week").textContent="Schicht: "+shift;
+ document.getElementById("stock").textContent="Lager: "+stock;
+ document.getElementById("served").textContent="Verkäufe: "+served;
+}
+
+function msg(text){
+ document.getElementById("message").textContent=text;
+}
+
+function newShift(){
  wantedNames=[];
  let pool=[...names];
- for(let i=0;i<4;i++){
+ let amount=difficulty==="Easy"?2:difficulty==="Hard"?3:5;
+ for(let i=0;i<amount;i++){
   let index=Math.floor(Math.random()*pool.length);
   wantedNames.push(pool.splice(index,1)[0]);
  }
- document.getElementById('wanted').textContent="Fahndungsliste: "+wantedNames.join(", ");
+ document.getElementById("wanted").textContent=
+ "Fahndungsliste: "+wantedNames.join(", ");
 }
-function update(){
- document.getElementById('money').textContent="Geld: "+money+" $";
- document.getElementById('week').textContent="Woche: "+week;
- document.getElementById('stock').textContent="Lager: "+stock;
-}
+
 function nextCustomer(){
+ if(gameOver)return;
  let name=names[Math.floor(Math.random()*names.length)];
- customer={name,id:Math.floor(100000+Math.random()*900000)};
- document.getElementById('customerName').textContent="Name: "+name;
- document.getElementById('customerID').textContent="Ausweis: "+customer.id;
- document.getElementById('customerTitle').textContent="Ein Kunde wartet.";
- document.getElementById('customer').textContent="👤";
- msg("Prüfe den Ausweis und vergleiche den Namen mit der Liste.");
+ customer={
+  name:name,
+  id:Math.floor(100000+Math.random()*900000),
+  suspicious:wantedNames.includes(name)
+ };
+ inspected=false;
+ document.getElementById("customerName").textContent="Name: "+name;
+ document.getElementById("customerID").textContent="Ausweis: "+customer.id;
+ document.getElementById("customerTitle").textContent="Ein Kunde wartet.";
+ document.getElementById("customer").textContent="👤";
+ msg("Vergleiche den Namen mit der Fahndungsliste.");
 }
+
 function inspect(){
  if(!customer)return;
- let found=wantedNames.includes(customer.name);
- msg(found?"⚠ WARNUNG: Dieser Kunde steht auf der Fahndungsliste!":"Ausweis geprüft. Kein Treffer auf der Fahndungsliste.");
+ inspected=true;
+ if(customer.suspicious){
+  msg("⚠ WARNUNG! Dieser Kunde steht auf der Fahndungsliste!");
+ }else{
+  msg("Ausweis geprüft. Kein Treffer.");
+ }
 }
+
 function serve(){
- if(!customer)return;
- if(wantedNames.includes(customer.name)){
-  money=0;
-  update();
-  document.getElementById('scare').style.display='flex';
+ if(!customer||gameOver)return;
+ if(customer.suspicious){
+  scare();
   return;
  }
- if(stock<=0){msg("Keine Ware mehr auf Lager!");return;}
+ if(stock<=0){
+  msg("Keine Ware mehr! Bestelle neue Produkte.");
+  return;
+ }
+ if(difficulty==="Extreme Hard"&&!inspected){
+  msg("Du musst zuerst den Ausweis prüfen!");
+  return;
+ }
  stock--;
  money+=price;
  served++;
  update();
  msg("Verkauf erfolgreich! +"+price+" $");
  nextCustomer();
+ checkGoal();
 }
+
 function reject(){
- msg("Du hast den Kunden abgewiesen.");
- nextCustomer();
-}
-function order(){
- if(money<20){msg("Nicht genug Geld für eine Bestellung.");return;}
- money-=20;stock+=10;update();
- msg("Lieferwagen angekommen. 10 Produkte geliefert.");
-}
-function setPrice(){
- let p=prompt("Neuer Produktpreis in Dollar:",price);
- if(p===null)return;
- p=Number(p);
- if(Number.isFinite(p)&&p>0&&p<=1000){
-  price=p;msg("Neuer Verkaufspreis: "+price+" $");
- }else msg("Bitte einen gültigen Preis eingeben.");
-}
-function nextWeek(){
- week++;
- if(week>=2){
-  let cost=100;
-  if(money>=cost){
-   if(confirm("Mitarbeiter für 100 $ einstellen?")){
-    money-=cost;employees++;msg("Ein Mitarbeiter wurde eingestellt.");
-   }
-  }else msg("Für Mitarbeiter brauchst du 100 $.");
+ if(!customer||gameOver)return;
+ if(customer.suspicious){
+  money+=10;
+  msg("Gut reagiert! Du hast einen verdächtigen Besucher abgewiesen. +10 $");
+ }else{
+  msg("Du hast einen normalen Kunden abgewiesen.");
  }
- newDay();update();
-}
-function endScare(){
- document.getElementById('scare').style.display='none';
- msg("Du hast dein Geld verloren. Die Schicht ist vorbei.");
+ update();
  nextCustomer();
 }
-function msg(t){document.getElementById('message').textContent=t;}
+
+function order(){
+ if(money<20){
+  msg("Du brauchst 20 $ für eine neue Lieferung.");
+  return;
+ }
+ money-=20;
+ stock+=10;
+ update();
+ msg("Lieferung angekommen! 10 Produkte wurden ins Lager gelegt.");
+}
+
+function nextShift(){
+ if(gameOver)return;
+ shift++;
+ newShift();
+ update();
+ nextCustomer();
+ msg("Eine neue Schicht beginnt. Bleib aufmerksam!");
+ if(shift%3===0){
+  setTimeout(()=>{
+   if(!gameOver&&document.getElementById("game").classList.contains("active")){
+    msg("Du hörst ein seltsames Geräusch aus dem Lager ...");
+   }
+  },1500);
+ }
+}
+
+function scare(){
+ gameOver=true;
+ document.getElementById("scare").style.display="flex";
+}
+
+function endScare(){
+ document.getElementById("scare").style.display="none";
+ gameOver=false;
+ money=Math.max(0,money-50);
+ update();
+ msg("Die Schicht geht weiter. Du hast 50 $ verloren.");
+ nextCustomer();
+}
+
+function checkGoal(){
+ if(money>=1000000){
+  gameOver=true;
+  msg("Du hast das Geldziel erreicht!");
+  alert("Du hast 1.000.000 $ verdient! Tetris kann behandelt werden!");
+ }
+}
+
 update();
 </script>
 </body>
